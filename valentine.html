@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venie Vivien Yu</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.card {
+  background: white;
+  width: 90%;
+  max-width: 420px;
+  padding: 25px;
+  border-radius: 25px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+  text-align: center;
+  animation: pop 0.8s ease;
+  z-index: 2;
+}
+
+@keyframes pop {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+h1 { color: #e63946; margin-bottom: 5px; }
+h2 { font-weight: normal; font-size: 15px; color: #555; }
+
+select, input, button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid #ccc;
+  font-size: 15px;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+}
+
+.yes-btn {
+  background: #e63946;
+  color: white;
+}
+
+.no-btn {
+  background: #ccc;
+  color: #333;
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.submit-btn {
+  background: #1d3557;
+  color: white;
+}
+
+img {
+  width: 100%;
+  border-radius: 15px;
+  margin-top: 10px;
+}
+
+.hidden { display: none; }
+
+/* Floating hearts */
+.heart {
+  position: absolute;
+  bottom: -20px;
+  font-size: 20px;
+  animation: floatUp 6s linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-120vh); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<script>
+setInterval(() => {
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.innerHTML = "❤️";
+  h.style.left = Math.random() * 100 + "vw";
+  h.style.animationDuration = (4 + Math.random() * 3) + "s";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 7000);
+}, 500);
+</script>
+
+<div class="card" id="mainCard">
+  <h1>Venie Vivien Yu</h1>
+  <h2>Vilty charles has a question…</h2>
+
+  <p><strong>Will you be my Valentine?</strong> 💘</p>
+
+  <button class="yes-btn" onclick="showPlanner()">Yes 😍</button>
+  <button class="no-btn" id="noBtn">No 🙈</button>
+
+  <div id="planner" class="hidden">
+
+    <label>🏡 Choose Restaurant</label>
+    <select id="restaurant" onchange="updatePhoto()">
+      <option value="lanai">LANAI 🌺</option>
+      <option value="maria">Maria Kucina 🍝</option>
+    </select>
+
+    <img id="restaurantPhoto"
+         src="https://picsum.photos/400/250?restaurant"
+         alt="Restaurant">
+
+    <label style="display:block; margin-top:10px;">
+      <input type="checkbox" id="cinema" onchange="toggleCinema()">
+      🎬 Add cinema after dinner?
+    </label>
+
+    <div id="cinemaSection" class="hidden">
+      <p>🎥 Movie date after dinner 🍿</p>
+    </div>
+
+    <label>📅 Date & Time</label>
+    <input type="datetime-local" id="datetime" value="2026-02-14T18:00">
+
+    <button class="submit-btn" onclick="saveDate()">💌 Save the Date</button>
+  </div>
+</div>
+
+<div class="card hidden" id="saveTheDate">
+  <h1>💌 Save the Date 💌</h1>
+  <p>Venie & Vivien Yu</p>
+  <div id="finalDetails"></div>
+</div>
+
+<script>
+// YES → remove NO + show planner
+function showPlanner() {
+  document.getElementById("planner").classList.remove("hidden");
+  document.getElementById("noBtn").remove();
+}
+
+// NO → dodge away
+const noBtn = document.getElementById("noBtn");
+noBtn.addEventListener("click", () => {
+  const x = Math.random() * 200 - 100;
+  const y = Math.random() * 200 - 100;
+  noBtn.style.transform = `translate(${x}px, ${y}px)`;
+});
+
+// Cinema toggle
+function toggleCinema() {
+  document.getElementById("cinemaSection").classList.toggle("hidden");
+}
+
+// Restaurant photo preview
+function updatePhoto() {
+  const photos = {
+    lanai: "https://sa.kapamilya.com/absnews/abscbnnews/media/ancx/food-n-drink/2022/03/7lanai.jpg",
+    maria: "https://d2kihw5e8drjh5.cloudfront.net/eyJidWNrZXQiOiJ1dGEtaW1hZ2VzIiwia2V5IjoicGxhY2VfaW1nL1lHY2ZvWVRkUnh1UmVKdm90WEFSTlEiLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjY0MCwiaGVpZ2h0Ijo2NDAsImZpdCI6Imluc2lkZSJ9LCJyb3RhdGUiOm51bGwsInRvRm9ybWF0IjogIndlYnAifX0="
+  };
+  restaurantPhoto.src = photos[restaurant.value];
+}
+
+// Save the date screen
+function saveDate() {
+  const restaurantText =
+    restaurant.options[restaurant.selectedIndex].text;
+  const cinemaChoice = cinema.checked ? "Yes 🍿" : "No 💕";
+  const date = new Date(datetime.value).toLocaleString();
+
+  mainCard.classList.add("hidden");
+  saveTheDate.classList.remove("hidden");
+
+  finalDetails.innerHTML = `
+    📅 ${date}<br><br>
+    🏡 ${restaurantText}<br>
+    🎬 Cinema: ${cinemaChoice}
+  `;
+}
+</script>
+
+</body>
+</html>
